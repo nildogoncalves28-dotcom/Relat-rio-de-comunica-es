@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SUPERVISOR
+  ANALYST
+  OPERATOR
+}
+
+enum ValidationStatus {
+  COMPLETE
+  INCOMPLETE
+}
+
+enum ImportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  COMPLETED_WITH_WARNINGS
+  REJECTED
+  REVERTED
+  FAILED
+  CANCELLED
+}
+
+enum Severity {
+  ERROR
+  WARNING
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         Role          @default(OPERATOR)
+  /// Permissões individuais adicionais (ex.: supervisor com 'import'); nunca as exclusivas do administrador.
+  extraPermissions String[]
+  active       Boolean       @default(true)
+  failedLogins Int           @default(0)
+  lockedUntil  DateTime?
+  lastLoginAt  DateTime?
+  mfaSecret    String?
+  mfaEnabled   Boolean       @default(false)
+  /// Incrementado para revogar todas as sessões do utilizador.
+  tokenVersion Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  imports      ImportBatch[]
+  audit        AuditLog[]
+  resets       PasswordReset[]
+}
+
+/// Um registo operacional (uma linha da BD). Pode conter quantidades em vários canais.
+model CommunicationRecord {
+  id               String           @id @default(uuid())
+  sentDate         DateTime         @db.Date
+  flightDate       DateTime?        @db.Date
+  flightNo         String?
+  route            String?
+  time             String?
+  reason           String
+  reasonRaw        String?
+  qtySms           Int              @default(0)
+  qtyEmail         Int              @default(0)
+  qtyIvr           Int              @default(0)
+  qtyWhatsapp      Int              @default(0)
+  qtyOutbound      Int              @default(0)
+  handlerSmsEmail  String?
+  handlerIvr       String?
+  handlerWhatsapp  String?
+  /// Guardado e analisado em separado; nunca é atribuído como executor.
+  validator        String?
+  /// Identificador único da fonte (quando existe) — garante idempotência.
+  externalId       String?          @unique
+  /// Chave de negócio (hash) para sinalizar possíveis duplicados.
+  dedupKey         String
+  validationStatus ValidationStatus @default(COMPLETE)
+  missingFields    String[]
+  sourceRow        Int?
+  importBatchId    String?
+  importBatch      ImportBatch?     @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  createdAt        DateTime         @default(now())
+  /// Preenchido se o registo for alterado depois da importação (bloqueia a reversão do lote).
+  editedAt         DateTime?
+
+  @@index([sentDate])
+  @@index([route])
+  @@index([reason])
+  @@index([dedupKey])
+  @@index([importBatchId])
+  @@index([sentDate, reason])
+}
+
+model ImportBatch {
+  id              String                @id @default(uuid())
+  filename        String
+  sheetName       String?
+  status          ImportStatus          @default(PENDING)
+  userId          String
+  user            User                  @relation(fields: [userId], references: [id])
+  totalRows       Int                   @default(0)
+  validRows       Int                   @default(0)
+  rejectedRows    Int                   @default(0)
+  ignoredRows     Int                   @default(0)
+  duplicateRows   Int                   @default(0)
+  suspectedRows   Int                   @default(0)
+  importedRows    Int                   @default(0)
+  headerRow       Int                   @default(0)
+  headerLevels    Int                   @default(1)
+  mapping         Json
+  /// Registos prontos a importar, guardados entre a pré-visualização e a confirmação.
+  payload         Json?
+  createdAt       DateTime              @default(now())
+  confirmedAt     DateTime?
+  revertedAt      DateTime?
+  revertedById    String?
+  errors          ImportError[]
+  records         CommunicationRecord[]
+
+  @@index([createdAt])
+}
+
+model ImportError {
+  id        String      @id @default(uuid())
+  batchId   String
+  batch     ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  row       Int
+  column    String?
+  field     String?
+  severity  Severity
+  message   String
+  rawValue  String?
+
+  @@index([batchId, row])
+}
+
+/// Aliases adicionais de cabeçalhos (configuração do reconhecimento automático).
+model HeaderConfig {
+  id    String @id @default(uuid())
+  field String
+  alias String
+
+  @@unique([field, alias])
+}
+
+model Airport {
+  code      String   @id
+  name      String?
+  /// Cidade usada para escrever as rotas («Luanda → Cabinda»).
+  city      String?
+  country   String
+  region    String
+  updatedAt DateTime @updatedAt
+}
+
+model RouteOverride {
+  route    String @id
+  category String
+}
+
+model AssistantAlias {
+  alias     String @id
+  canonical String
+}
+
+model AppSetting {
+  key   String @id
+  value Json
+}
+
+/// Registo de auditoria (apenas acrescenta; UPDATE/DELETE são bloqueados por trigger na migração).
+model AuditLog {
+  id       String   @id @default(uuid())
+  at       DateTime @default(now())
+  userId   String?
+  user     User?    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  action   String
+  entity   String?
+  entityId String?
+  ip       String?
+  details  Json
+
+  @@index([at])
+  @@index([action])
+  @@index([userId])
+}
+
+model BackupRecord {
+  id        String   @id @default(uuid())
+  at        DateTime @default(now())
+  kind      String
+  sizeBytes Int
+  sha256    String
+  status    String
+  error     String?
+  userId    String?
+}
+
+/// Recuperação de palavra-passe: token de uso único emitido por um administrador (só o hash é guardado).
+model PasswordReset {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+/// Lista de voos de referência: o voo define a rota e a categoria (Nacional = Doméstico; Internacional).
+model FlightRoute {
+  flightNo    String   @id
+  origin      String
+  destination String
+  category    String
+  updatedAt   DateTime @updatedAt
+}

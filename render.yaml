@@ -1,0 +1,18 @@
+# Blueprint para o backend no Render (plano gratuito). Não foi testado.
+# A base de dados NÃO fica no Render (a gratuita expira): usar Neon e colar a DATABASE_URL.
+services:
+  - type: web
+    name: relatorio-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CORS_ORIGIN, sync: false }
+      - { key: DB_LIMIT_MB, value: "500" }

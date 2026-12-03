@@ -1,0 +1,41 @@
+/**
+ * Tabela INICIAL de aeroportos — ponto de partida editável pelo administrador
+ * (Configuração → Aeroportos). Deve ser validada pela operação; códigos que não
+ * estejam aqui ficam "Não classificado" em vez de serem adivinhados.
+ */
+export const SEED_AIRPORTS: { code: string; name: string; country: string; region: string; city: string }[] = [
+  { code: 'LAD', name: 'Luanda', country: 'AO', region: 'AFRICA', city: 'Luanda' },
+  { code: 'NBJ', name: 'Luanda (Novo Aeroporto)', country: 'AO', region: 'AFRICA', city: 'Luanda' },
+  { code: 'CBT', name: 'Catumbela', country: 'AO', region: 'AFRICA', city: 'Catumbela' },
+  { code: 'SDD', name: 'Lubango', country: 'AO', region: 'AFRICA', city: 'Lubango' },
+  { code: 'DUE', name: 'Dundo', country: 'AO', region: 'AFRICA', city: 'Dundo' },
+  { code: 'VHC', name: 'Saurimo', country: 'AO', region: 'AFRICA', city: 'Saurimo' },
+  { code: 'MSZ', name: 'Namibe', country: 'AO', region: 'AFRICA', city: 'Namibe' },
+  { code: 'CAB', name: 'Cabinda', country: 'AO', region: 'AFRICA', city: 'Cabinda' },
+  { code: 'SZA', name: 'Soyo', country: 'AO', region: 'AFRICA', city: 'Soyo' },
+  { code: 'NOV', name: 'Huambo', country: 'AO', region: 'AFRICA', city: 'Huambo' },
+  { code: 'SVP', name: 'Kuito', country: 'AO', region: 'AFRICA', city: 'Kuito' },
+  { code: 'MEG', name: 'Malanje', country: 'AO', region: 'AFRICA', city: 'Malanje' },
+  { code: 'LUO', name: 'Luena', country: 'AO', region: 'AFRICA', city: 'Luena' },
+  { code: 'JNB', name: 'Joanesburgo', country: 'ZA', region: 'AFRICA', city: 'Joanesburgo' },
+  { code: 'CPT', name: 'Cidade do Cabo', country: 'ZA', region: 'AFRICA', city: 'Cape Town' },
+  { code: 'MPM', name: 'Maputo', country: 'MZ', region: 'AFRICA', city: 'Maputo' },
+  { code: 'WDH', name: 'Windhoek', country: 'NA', region: 'AFRICA', city: 'Windhoek' },
+  { code: 'FIH', name: 'Kinshasa', country: 'CD', region: 'AFRICA', city: 'Kinshasa' },
+  { code: 'BZV', name: 'Brazzaville', country: 'CG', region: 'AFRICA', city: 'Brazzaville' },
+  { code: 'NBO', name: 'Nairobi', country: 'KE', region: 'AFRICA', city: 'Nairobi' },
+  { code: 'LOS', name: 'Lagos', country: 'NG', region: 'AFRICA', city: 'Lagos' },
+  { code: 'ACC', name: 'Acra', country: 'GH', region: 'AFRICA', city: 'Acra' },
+  { code: 'LUN', name: 'Lusaca', country: 'ZM', region: 'AFRICA', city: 'Lusaca' },
+  { code: 'LIS', name: 'Lisboa', country: 'PT', region: 'EUROPA', city: 'Lisboa' },
+  { code: 'OPO', name: 'Porto', country: 'PT', region: 'EUROPA', city: 'Porto' },
+  { code: 'GRU', name: 'São Paulo', country: 'BR', region: 'AMERICAS', city: 'São Paulo' },
+  { code: 'DXB', name: 'Dubai', country: 'AE', region: 'ASIA', city: 'Dubai' },
+  { code: 'VPE', name: 'Ondjiva', country: 'AO', region: 'AFRICA', city: 'Ondjiva' },
+  { code: 'SPP', name: 'Menongue', country: 'AO', region: 'AFRICA', city: 'Menongue' },
+  { code: 'PNR', name: 'Ponta Negra', country: 'CG', region: 'AFRICA', city: 'Ponta Negra' },
+  { code: 'TMS', name: 'São Tomé', country: 'ST', region: 'AFRICA', city: 'São Tomé' },
+  { code: 'MAD', name: 'Madrid', country: 'ES', region: 'EUROPA', city: 'Madrid' },
+  { code: 'HAV', name: 'Havana', country: 'CU', region: 'AMERICAS', city: 'Havana' },
+  { code: 'CAN', name: 'Guangzhou', country: 'CN', region: 'ASIA', city: 'Guangzhou' },
+];

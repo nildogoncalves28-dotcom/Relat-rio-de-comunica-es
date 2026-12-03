@@ -1,0 +1,4 @@
+# Cloudflare Pages (frontend). A variável API_ORIGIN define-se no painel (Settings → Variables), não aqui.
+name = "relatorio-comunicacoes"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-01"

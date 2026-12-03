@@ -1,0 +1,15 @@
+{
+  "name": "relatorio-comunicacoes",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w server && npm run build -w client",
+    "test": "npm run test -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "db:migrate": "npm run prisma:deploy -w server",
+    "db:seed": "npm run seed -w server"
+  }
+}
